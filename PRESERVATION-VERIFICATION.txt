@@ -1,0 +1,49 @@
+HackyHappy Labs — 기존 기능 보존 검증 결과
+
+방법: 공식 ZIP(SHA256 2a37f43c88768c5462a9ca5f0f732656837b966cbe5b10a7c187f1a31586ecd5)을 별도 폴더에 풀어 둔 원본과, 최종 통합 ZIP을 새로 풀어낸 결과를 파일 단위 SHA-256으로 비교했습니다.
+공식 ZIP 자체는 수정하지 않았고 작업 시작·종료 시점 모두 해시가 일치함을 확인했습니다.
+
+전체: 공식 249개 / 통합 265개 / 바이트 동일 240개 / 삭제 0개 / 수정 9개 / 추가 16개
+
+== 보호 대상 영역별 결과 (공식 파일이 통합본에 존재하고 내용이 동일한지) ==
+  [PASS] Telegram Bridge 정규 소스 (telegram-bridge-source/)                        20/20 동일
+  [PASS] Telegram Bridge 설치 스크립트 (setWebhook 포함 기존 공식 동작)                       1/1 동일
+  [PASS] components Telegram Bridge v1.0.0 (미사용 경로, 변경 없음)                      17/17 동일
+  [PASS] HackyHappy 본체 설치 스크립트 (core)                                           1/1 동일
+  [PASS] Browser Agent 소스 (agent_server.py, openwebui_tool.py 등)                13/13 동일
+  [PASS] Browser Agent 업그레이드 스크립트                                               1/1 동일
+  [PASS] Reservation Addon 소스·기존 테스트·Tool 파일 (reservation-addon/)               155/155 동일
+  [PASS] Addon 설치기 공통 lib (common.sh 등)                                         1/1 동일
+
+== 수정된 공식 파일 9개 (전부 의도한 변경) ==
+  HackyHappy/reservation-addon-release/configure-integrated-addon.sh
+  INSTALL-EN.md
+  INSTALL-KO.md
+  components/HackyHappy-Browser-Agent-v6.5.0/CHANGELOG.md
+  components/HackyHappy-Browser-Agent-v6.5.0/README-EN.md
+  components/HackyHappy-Browser-Agent-v6.5.0/README-KO.md
+  components/HackyHappy-Browser-Agent-v6.5.0/SHA256SUMS
+  components/HackyHappy-Browser-Agent-v6.5.0/install-browser-agent-v6.5.0.sh
+  install.sh
+
+수정 사유: install.sh(--check 목록·종료 안내), configure-integrated-addon.sh(P4 멱등 설정 + P5 매핑/Tool 등록),
+  Browser Agent 설치기(P3 Tool 자동 등록 호출, 비치명), 그 SHA256SUMS/README/CHANGELOG, INSTALL-KO/EN(안내 갱신).
+
+== 기존 테스트 (통합 ZIP을 새로 풀어 실행) ==
+  PASS  browser-agent verify-package.sh                PASS: OpenWebUI Tool version marker PASS: first-install + upgrade installer checks PASS: installer and updater shell syntax
+  PASS  browser-agent SHA256SUMS
+  PASS  addon SHA256SUMS
+  PASS  EXISTING addon tests (136)                     136 passed, 1 warning in 10.96s
+  PASS  EXISTING bridge tests (source)                 14 passed in 0.23s
+  PASS  EXISTING bridge tests (components)             14 passed in 0.19s
+  PASS  EXISTING valves runtime test                   1 passed in 0.06s
+
+== Telegram ==
+ - Bridge 런타임 파일, Webhook 설정·삭제 코드, polling 코드: 모두 변경 없음(바이트 동일).
+ - 새로 추가·수정한 스크립트가 Telegram API를 호출하지 않음: test_telegram_safety.py(정적+AST) 통과, 변이 테스트로 검출 확인.
+ - 시뮬레이션 설치 테스트에서 api.telegram.org / setWebhook / deleteWebhook / getUpdates / drop_pending_updates 호출이 로그에 없음.
+
+== 한계 ==
+ - 이는 파일·테스트 수준의 검증입니다. 실제 VPS의 기존 사용자 데이터·자격증명·Telegram 상태는 접근하지 않았고 확인하지 못했습니다.
+
+종합: 보호 대상 영역 전부 동일 — PASS
