@@ -1,0 +1,127 @@
+HackyHappy Labs — P2~P6 테스트 결과 (통합본 ZIP을 새로 풀어서 실행한 결과 포함)
+
+[중요] 아래 모든 테스트는 가짜 OpenWebUI 서버(fake_openwebui.py), 로깅용 docker/curl/sudo 스텁, 단계별 스텁 설치기를 사용한 것입니다.
+       실제 OpenWebUI·Docker·Telegram·VPS에서 실행한 결과가 아니며, Fresh Install을 실행하지 않았습니다. 실환경 검증으로 보고하지 않습니다.
+
+== 1. 구분별 결과 (통합 ZIP 추출본 기준, OVERALL: PASS) ==
+[구문 검사]        bash -n 전체 .sh, python compileall(HackyHappy, components), install.sh --check 내 Python AST 파싱 — PASS
+[설치 사전검사]    install.sh --check (정적 검사: 필수 파일·Webhook 기본값·문법) — PASS  (Docker 기동/Webhook 수신은 검증하지 않음)
+[단위 테스트]      P2 공통 모듈 53 / P3 Browser Agent 등록 25 / P4 Addon 설정 32 / P5 사용자 매핑·Tool 등록 38 / P6 Telegram 안전 9  = 신규 157개 — 전부 PASS
+[통합 테스트(시뮬레이션)] 실제 install.sh --fresh + 실제 Browser Agent 설치기 + 실제 configure 스크립트를 스텁/가짜 서버와 연결한 7개 시나리오 — PASS
+                   (정상 흐름·누설 없음, 파괴적 docker/텔레그램 호출 없음, 재실행 무변경, 중복 설치 거부, 계정 여러 개 추측 금지, OpenWebUI 불가 시 설치 유지, 건너뛰기 스위치)
+[기존 테스트]      Addon 136 / Telegram Bridge(source) 14 / Bridge(components) 14 / Valves 런타임 1 = 165개 — 전부 PASS (삭제·약화 없음)
+[패키지 검증]      Browser Agent verify-package.sh, Browser Agent SHA256SUMS, Addon SHA256SUMS — PASS
+신규 테스트 합계 164개(위 157 + 시뮬레이션 7), 기존 165개, 총 329개 통과 / 실패 0.
+
+== 2. 변이(mutation) 테스트 — 일부러 코드를 망가뜨려 테스트가 잡는지 확인 ==
+P5 (9개 모두 검출): 모호한 계정 자동 선택, 총계 검증 생략, 다른 subject로 매핑된 ID 덮어쓰기, legacy-user 중복 매핑 허용,
+                    해시 검증 없는 API_TOKEN 설정, .env 백업 생략, 출력에 토큰 노출, 403을 정상 취급, 관리자에게 불필요한 grant
+P6 (5개 모두 검출): 헬퍼의 api.telegram.org/setWebhook 문자열, 설치 셸의 setWebhook curl, 헬퍼의 telegram 라이브러리 import,
+                    정규 Bridge의 webhook_url 제거, Bridge 헬퍼의 delete_webhook 호출
+통합 (6개 모두 검출): map-user를 dry-run으로 바꿈, Browser Tool 등록 생략, 설치 중 compose down, 사용자 토큰 출력, setWebhook curl, 매핑 단계 제거
+P2~P4: 각 단계 작업 중 변이 테스트를 수행했습니다. P4에서 한 변이(P4-M7)가 처음에 살아남았고(약한 변이), 실제 누설 변이로 교체해 검출을 확인했습니다. 그 단계의 상세 출력은 이 파일에 보존되어 있지 않습니다.
+
+== 3. 단계별 전체 회귀 결과 ==
+--- P3 ---
+PASS  install.sh --check (static)                    [PASS] 필수 소스, Webhook 기본값, Bash 문법 검사 
+PASS  bash -n all .sh                                
+PASS  compileall HackyHappy+components               
+PASS  P2 module unit tests                           Ran 53 tests in 20.415s OK 
+PASS  new tests: test_register_browser_agent_tool.py Ran 25 tests in 12.063s OK 
+PASS  browser-agent verify-package.sh                PASS: OpenWebUI Tool version marker PASS: first-install + upgrade installer checks PASS: installer and updater shell syntax 
+PASS  browser-agent SHA256SUMS                       
+PASS  addon SHA256SUMS                               
+PASS  EXISTING addon tests (136)                     136 passed, 1 warning in 12.38s 
+PASS  EXISTING bridge tests (source)                 14 passed in 0.50s 
+PASS  EXISTING bridge tests (components)             14 passed in 0.20s 
+PASS  EXISTING valves runtime test                   1 passed in 0.09s 
+OVERALL: PASS
+
+--- P4 ---
+PASS  install.sh --check (static)                    [PASS] 필수 소스, Webhook 기본값, Bash 문법 검사 
+PASS  bash -n all .sh                                
+PASS  compileall HackyHappy+components               
+PASS  P2 module unit tests                           Ran 53 tests in 19.908s OK 
+PASS  new tests: test_configure_addon_env.py         Ran 32 tests in 1.385s OK 
+PASS  new tests: test_register_browser_agent_tool.py Ran 25 tests in 11.968s OK 
+PASS  browser-agent verify-package.sh                PASS: OpenWebUI Tool version marker PASS: first-install + upgrade installer checks PASS: installer and updater shell syntax 
+PASS  browser-agent SHA256SUMS                       
+PASS  addon SHA256SUMS                               
+PASS  EXISTING addon tests (136)                     136 passed, 1 warning in 11.71s 
+PASS  EXISTING bridge tests (source)                 14 passed in 0.24s 
+PASS  EXISTING bridge tests (components)             14 passed in 0.21s 
+PASS  EXISTING valves runtime test                   1 passed in 0.07s 
+OVERALL: PASS
+
+--- P5 ---
+PASS  install.sh --check (static)                    [PASS] 필수 소스, Webhook 기본값, Bash 문법 검사 
+PASS  bash -n all .sh                                
+PASS  compileall HackyHappy+components               
+PASS  P2 module unit tests                           Ran 53 tests in 20.332s OK 
+PASS  new tests: test_configure_addon_env.py         Ran 32 tests in 1.226s OK 
+PASS  new tests: test_register_addon_tool.py         Ran 38 tests in 25.714s OK 
+PASS  new tests: test_register_browser_agent_tool.py Ran 25 tests in 11.831s OK 
+PASS  browser-agent verify-package.sh                PASS: OpenWebUI Tool version marker PASS: first-install + upgrade installer checks PASS: installer and updater shell syntax 
+PASS  browser-agent SHA256SUMS                       
+PASS  addon SHA256SUMS                               
+PASS  EXISTING addon tests (136)                     136 passed, 1 warning in 10.94s 
+PASS  EXISTING bridge tests (source)                 14 passed in 0.23s 
+PASS  EXISTING bridge tests (components)             14 passed in 0.22s 
+PASS  EXISTING valves runtime test                   1 passed in 0.07s 
+OVERALL: PASS
+
+--- P6 ---
+PASS  install.sh --check (static)                    [PASS] 필수 소스, Webhook 기본값, Bash 문법 검사 
+PASS  bash -n all .sh                                
+PASS  compileall HackyHappy+components               
+PASS  P2 module unit tests                           Ran 53 tests in 20.823s OK 
+PASS  new tests: test_configure_addon_env.py         Ran 32 tests in 1.220s OK 
+PASS  new tests: test_register_addon_tool.py         Ran 38 tests in 26.138s OK 
+PASS  new tests: test_register_browser_agent_tool.py Ran 25 tests in 11.973s OK 
+PASS  new tests: test_telegram_safety.py             Ran 9 tests in 1.189s OK 
+PASS  browser-agent verify-package.sh                PASS: OpenWebUI Tool version marker PASS: first-install + upgrade installer checks PASS: installer and updater shell syntax 
+PASS  browser-agent SHA256SUMS                       
+PASS  addon SHA256SUMS                               
+PASS  EXISTING addon tests (136)                     136 passed, 1 warning in 10.65s 
+PASS  EXISTING bridge tests (source)                 14 passed in 0.20s 
+PASS  EXISTING bridge tests (components)             14 passed in 0.19s 
+PASS  EXISTING valves runtime test                   1 passed in 0.06s 
+OVERALL: PASS
+
+--- FINAL (작업 폴더) ---
+PASS  install.sh --check (static)                    [PASS] 필수 소스, Webhook 기본값, Bash 문법 검사 
+PASS  bash -n all .sh                                
+PASS  compileall HackyHappy+components               
+PASS  P2 module unit tests                           Ran 53 tests in 19.361s OK 
+PASS  new tests: test_configure_addon_env.py         Ran 32 tests in 1.363s OK 
+PASS  new tests: test_e2e_simulated_install.py       Ran 7 tests in 17.661s OK 
+PASS  new tests: test_register_addon_tool.py         Ran 38 tests in 25.673s OK 
+PASS  new tests: test_register_browser_agent_tool.py Ran 25 tests in 11.879s OK 
+PASS  new tests: test_telegram_safety.py             Ran 9 tests in 0.941s OK 
+PASS  browser-agent verify-package.sh                PASS: OpenWebUI Tool version marker PASS: first-install + upgrade installer checks PASS: installer and updater shell syntax 
+PASS  browser-agent SHA256SUMS                       
+PASS  addon SHA256SUMS                               
+PASS  EXISTING addon tests (136)                     136 passed, 1 warning in 9.92s 
+PASS  EXISTING bridge tests (source)                 14 passed in 0.20s 
+PASS  EXISTING bridge tests (components)             14 passed in 0.20s 
+PASS  EXISTING valves runtime test                   1 passed in 0.07s 
+OVERALL: PASS
+
+--- ZIP-ARTIFACT (최종 ZIP을 새로 풀어서 실행) ---
+PASS  install.sh --check (static)                    [PASS] 필수 소스, Webhook 기본값, Bash 문법 검사 
+PASS  bash -n all .sh                                
+PASS  compileall HackyHappy+components               
+PASS  P2 module unit tests                           Ran 53 tests in 20.496s OK 
+PASS  new tests: test_configure_addon_env.py         Ran 32 tests in 1.274s OK 
+PASS  new tests: test_e2e_simulated_install.py       Ran 7 tests in 17.690s OK 
+PASS  new tests: test_register_addon_tool.py         Ran 38 tests in 25.857s OK 
+PASS  new tests: test_register_browser_agent_tool.py Ran 25 tests in 11.966s OK 
+PASS  new tests: test_telegram_safety.py             Ran 9 tests in 1.124s OK 
+PASS  browser-agent verify-package.sh                PASS: OpenWebUI Tool version marker PASS: first-install + upgrade installer checks PASS: installer and updater shell syntax 
+PASS  browser-agent SHA256SUMS                       
+PASS  addon SHA256SUMS                               
+PASS  EXISTING addon tests (136)                     136 passed, 1 warning in 10.96s 
+PASS  EXISTING bridge tests (source)                 14 passed in 0.23s 
+PASS  EXISTING bridge tests (components)             14 passed in 0.19s 
+PASS  EXISTING valves runtime test                   1 passed in 0.06s 
+OVERALL: PASS
