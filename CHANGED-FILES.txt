@@ -1,0 +1,38 @@
+HackyHappy Labs — 변경 파일 전체 목록 (공식 Fresh-Install ZIP 대비 통합본)
+공식: HackyHappy-Labs-Complete-Platform-20261204-Fresh-Install.zip  SHA256 2a37f43c88768c5462a9ca5f0f732656837b966cbe5b10a7c187f1a31586ecd5
+통합: HackyHappy-Labs-Complete-Platform-20261204-Integrated-20261205.zip
+
+파일 수: 공식 249 / 통합 265 / 동일 240 / 삭제 0 / 수정 9 / 추가 16
+
+== 삭제된 파일 (0) ==
+
+== 수정된 파일 (9) — 추가줄/삭제줄 ==
+  HackyHappy/reservation-addon-release/configure-integrated-addon.sh                                   +109 / -82
+  INSTALL-EN.md                                                                                        +3 / -3
+  INSTALL-KO.md                                                                                        +18 / -9
+  components/HackyHappy-Browser-Agent-v6.5.0/CHANGELOG.md                                              +1 / -0
+  components/HackyHappy-Browser-Agent-v6.5.0/README-EN.md                                              +5 / -2
+  components/HackyHappy-Browser-Agent-v6.5.0/README-KO.md                                              +12 / -1
+  components/HackyHappy-Browser-Agent-v6.5.0/SHA256SUMS                                                +5 / -4
+  components/HackyHappy-Browser-Agent-v6.5.0/install-browser-agent-v6.5.0.sh                           +22 / -2
+  install.sh                                                                                           +18 / -5
+
+== 추가된 파일 (16) — 줄 수 / SHA256 앞 16자 ==
+  HackyHappy/TELEGRAM-BRIDGE-WEBHOOK-SAFETY-KO.md                                                         27줄  23934254d1876584
+  HackyHappy/lib/README.md                                                                                55줄  d411889812be9ade
+  HackyHappy/lib/owui_tool_register.py                                                                   791줄  b5b40ad973261cde
+  HackyHappy/lib/tests/fake_openwebui.py                                                                 232줄  c5f32f3efb49fbf8
+  HackyHappy/lib/tests/ptb_probe.py                                                                       74줄  fe6cba1f8abaa95f
+  HackyHappy/lib/tests/test_configure_addon_env.py                                                       552줄  e0e27819e6066674
+  HackyHappy/lib/tests/test_e2e_simulated_install.py                                                     295줄  f63d7046a051500c
+  HackyHappy/lib/tests/test_owui_tool_register.py                                                        584줄  83b07e01666b988d
+  HackyHappy/lib/tests/test_register_addon_tool.py                                                       499줄  b6d5fe2ebc0c81c2
+  HackyHappy/lib/tests/test_register_browser_agent_tool.py                                               302줄  9726352a5da47007
+  HackyHappy/lib/tests/test_telegram_safety.py                                                           149줄  adbf101f0291f280
+  HackyHappy/reservation-addon-release/CONFIGURE-INTEGRATED-ADDON-KO.md                                   72줄  c1e0f9a491ec6d6f
+  HackyHappy/reservation-addon-release/lib/configure_addon_env.py                                        464줄  25b505ad358e5b9e
+  HackyHappy/reservation-addon-release/lib/register_addon_tool.py                                        375줄  36c96f6cc10efb92
+  INTEGRATION-CHANGELOG-20261205-KO.md                                                                    18줄  3655fe437e7e5aa8
+  components/HackyHappy-Browser-Agent-v6.5.0/register_browser_agent_tool.py                              247줄  72a04410eed49758
+
+주: 공식 ZIP에 포함된 __pycache__/*.pyc 62개는 그대로 유지(동일). 통합본에는 새 .pyc/__pycache__가 없음.
