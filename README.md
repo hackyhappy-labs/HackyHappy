@@ -121,69 +121,7 @@ Read the guide and review the installation scripts before running them. Keep the
 
 ---
 
-## Two Operating Modes
 
-The system operates in either **Personal** or **Customer** mode, depending on its intended use.
-
-| Mode | Purpose | What happens when an unknown number calls? | Calendar and commands |
-|---|---|---|---|
-| **Personal (`personal`)** | Check-ins with acquaintances and delegated phone assistant | AI responds in a friendly check-in style (no operator-transfer prompt). | Administrators only |
-| **Customer (`customer`)** | Customer support | AI handles a general support conversation (operator transfer via 0 is enabled by default). | Administrators only; customers cannot access them |
-
-> In both modes, **sensitive features such as Calendar, SMS, and commands are restricted to administrators** (the phone numbers entered during installation). Even if a customer says “What’s on today’s schedule?” in Customer mode, the customer cannot access the calendar.
-
-### Selecting a mode during installation and switching later
-
-The script `HackyHappy-FULL-INSTALL-DUAL-REPORT-PERSONA-PRESERVE-AICONFIG-20261125-FINAL-VOICE-APPROVAL-RATE-LIMITS-ALEMBIC-ANCESTOR-FIX.sh` asks what the installation is for **before doing anything else**.
-
-```
-🎯 What will this installation be used for?
-   1) Customer support (Customer)
-   2) Personal AI assistant (Personal)
-Select (1/2) [default: 1=Customer support]:
-```
-
-- **1 (or Enter)** → Install in Customer mode.
-- **2** → Install as a Personal AI assistant.
-
-The selected value is written to **`SERVICE_MODE`** in `twilio-bot/ai_config.py`. After installation, you can switch between the two modes **without reinstalling** by changing this one setting.
-
-```bash
-# Move to the actual project directory created by the installer
-cd ~/HackyHappy-OpenWebUI
-
-# Check the current setting
-grep -n '^SERVICE_MODE' twilio-bot/ai_config.py
-
-# Change the service mode
-nano twilio-bot/ai_config.py
-# Change the value on this line as desired:
-# SERVICE_MODE = "customer"   # Customer support
-# SERVICE_MODE = "personal"   # Personal assistant
-
-# Save, then restart the Twilio Bot container
-docker compose restart twilio-bot
-
-# Check the restart status
-docker compose ps twilio-bot
-```
-
-Changing `SERVICE_MODE` adjusts the following settings as a group:
-
-| Setting | `customer` | `personal` |
-|---|---|---|
-| Incoming-call response style | Customer support | Friendly check-in |
-| Default greeting | Support greeting | Check-in greeting |
-| Operator prompt for keypad 0 (`OPERATOR_HINT_ENABLED`) | ON | OFF |
-| AI role label (`AI_ROLE`) | Customer support assistant | Personal phone assistant |
-| Phone RAG search scope | Separate search (follows `.env` default) | Automatically switches to unified search (same documents for phone, web, and Telegram) |
-| Proactive calls (Memory Anchor) | Disabled by default | Can be enabled (`MEMORY_AUTOCALL_ENABLED`) |
-
-> `SERVICE_MODE` changes the **default bundle** for response style, greeting, and operator prompt. You can fine-tune each feature (operator transfer, proactive calls, etc.) individually in `ai_config.py`. Explicit individual settings take precedence.
-
-> **Automatic phone RAG scope switching:** Even if installed with separate search, changing to `SERVICE_MODE = "personal"` automatically switches the phone bot to unified search (phone, web, and Telegram reference the same documents), without editing `.env`. In `customer` mode, the `.env` default selected during installation remains in effect. Apply the change with `docker compose restart twilio-bot`.
-
----
 
 ## Requirements
 
@@ -262,6 +200,71 @@ The installer prompts for the following values, in order:
 > **📍 Location lookup is optional.** Answer `y` to “Enable NAVER map location lookup?” and enter the NAVER Maps keys. You can optionally add a Kakao REST API key to search station and business names. Location reports are sent to Telegram with a map image, so enabling Telegram reports as well is recommended if you plan to use this feature. See [Location Lookup](#-location-lookup-naver--kakao--google).
 
 When installation finishes, the full stack—including OpenWebUI, the phone bot, RAG, and the real-time voice server—starts automatically, and **16 tools are registered automatically**. In addition to the existing tools, the 14th GPS location-sharing tool, 15th 1:1 video-call invitation tool, and 16th HackyHappy AI security-monitoring tool are registered.
+
+## Two Operating Modes
+
+The system operates in either **Personal** or **Customer** mode, depending on its intended use.
+
+| Mode | Purpose | What happens when an unknown number calls? | Calendar and commands |
+|---|---|---|---|
+| **Personal (`personal`)** | Check-ins with acquaintances and delegated phone assistant | AI responds in a friendly check-in style (no operator-transfer prompt). | Administrators only |
+| **Customer (`customer`)** | Customer support | AI handles a general support conversation (operator transfer via 0 is enabled by default). | Administrators only; customers cannot access them |
+
+> In both modes, **sensitive features such as Calendar, SMS, and commands are restricted to administrators** (the phone numbers entered during installation). Even if a customer says “What’s on today’s schedule?” in Customer mode, the customer cannot access the calendar.
+
+### Selecting a mode during installation and switching later
+
+The script `HackyHappy-FULL-INSTALL-DUAL-REPORT-PERSONA-PRESERVE-AICONFIG-20261125-FINAL-VOICE-APPROVAL-RATE-LIMITS-ALEMBIC-ANCESTOR-FIX.sh` asks what the installation is for **before doing anything else**.
+
+```
+🎯 What will this installation be used for?
+   1) Customer support (Customer)
+   2) Personal AI assistant (Personal)
+Select (1/2) [default: 1=Customer support]:
+```
+
+- **1 (or Enter)** → Install in Customer mode.
+- **2** → Install as a Personal AI assistant.
+
+The selected value is written to **`SERVICE_MODE`** in `twilio-bot/ai_config.py`. After installation, you can switch between the two modes **without reinstalling** by changing this one setting.
+
+```bash
+# Move to the actual project directory created by the installer
+cd ~/HackyHappy-OpenWebUI
+
+# Check the current setting
+grep -n '^SERVICE_MODE' twilio-bot/ai_config.py
+
+# Change the service mode
+nano twilio-bot/ai_config.py
+# Change the value on this line as desired:
+# SERVICE_MODE = "customer"   # Customer support
+# SERVICE_MODE = "personal"   # Personal assistant
+
+# Save, then restart the Twilio Bot container
+docker compose restart twilio-bot
+
+# Check the restart status
+docker compose ps twilio-bot
+```
+
+Changing `SERVICE_MODE` adjusts the following settings as a group:
+
+| Setting | `customer` | `personal` |
+|---|---|---|
+| Incoming-call response style | Customer support | Friendly check-in |
+| Default greeting | Support greeting | Check-in greeting |
+| Operator prompt for keypad 0 (`OPERATOR_HINT_ENABLED`) | ON | OFF |
+| AI role label (`AI_ROLE`) | Customer support assistant | Personal phone assistant |
+| Phone RAG search scope | Separate search (follows `.env` default) | Automatically switches to unified search (same documents for phone, web, and Telegram) |
+| Proactive calls (Memory Anchor) | Disabled by default | Can be enabled (`MEMORY_AUTOCALL_ENABLED`) |
+
+> `SERVICE_MODE` changes the **default bundle** for response style, greeting, and operator prompt. You can fine-tune each feature (operator transfer, proactive calls, etc.) individually in `ai_config.py`. Explicit individual settings take precedence.
+
+> **Automatic phone RAG scope switching:** Even if installed with separate search, changing to `SERVICE_MODE = "personal"` automatically switches the phone bot to unified search (phone, web, and Telegram reference the same documents), without editing `.env`. In `customer` mode, the `.env` default selected during installation remains in effect. Apply the change with `docker compose restart twilio-bot`.
+
+---
+
 
 ### Step 2 — Browser agent (optional)
 
