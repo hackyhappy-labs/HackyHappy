@@ -113,7 +113,7 @@ Provider categories such as hotels, restaurants, hospitals, KTX, and SRT are sup
 
 **Do not use the main HackyHappy installer to install this add-on.** The reservation add-on is distributed separately. For prerequisites, environment variables, installation, OpenWebUI tool registration, service checks, updates, backups, and troubleshooting, follow the English VPS installation guide:
 
-[**Reservation Add-on VPS Installation Guide (English)**](https://github.com/hackyhappy-labs/HackyHappy/blob/main/reservation-addon-release/VPS-INSTALL-EN.md)
+[**Reservation Add-on VPS Installation Guide (English)**](https://github.com/hackyhappy-labs/HackyHappy/blob/main/README-Integrated-20261205-REVISED.md)
 
 Read the guide and review the installation scripts before running them. Keep the add-on's `.env` file private; never commit API keys, tokens, passwords, or other secrets to GitHub. The add-on is intended to run alongside HackyHappy without deleting or resetting the existing HackyHappy containers, networks, volumes, or databases.
 
