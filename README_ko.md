@@ -113,7 +113,7 @@ HackyHappy에는 호텔·식당·병원·KTX·SRT 등 여러 예약 요청을 �
 
 **메인 HackyHappy 설치 스크립트로 예약 애드온을 설치하지 마세요.** 예약 애드온은 별도로 배포됩니다. 사전 준비, 환경변수, 설치, OpenWebUI 도구 등록, 서비스 확인, 업데이트, 백업 및 문제 해결 방법은 아래 한국어 VPS 설치 가이드를 따라 진행하세요.
 
-[**예약 애드온 VPS 설치 가이드 (한국어)**](https://github.com/hackyhappy-labs/HackyHappy/blob/main/reservation-addon-release/VPS-INSTALL-KO.md)
+[**예약 애드온 VPS 설치 가이드 (한국어)**](https://github.com/hackyhappy-labs/HackyHappy/blob/main/README_ko-Integrated-20261205-REVISED.md)
 
 설치 전에 가이드와 설치 스크립트 내용을 먼저 읽어보세요. 애드온의 `.env`에는 비밀정보가 들어가므로 GitHub에 올리면 안 됩니다. 이 애드온은 기존 HackyHappy 컨테이너·네트워크·볼륨·데이터베이스를 삭제하거나 초기화하지 않고 별도로 함께 운영하는 것을 전제로 합니다.
 
@@ -134,7 +134,7 @@ HackyHappy에는 호텔·식당·병원·KTX·SRT 등 여러 예약 요청을 �
 
 ### 모드 선택 방법 — 설치 첫 화면 + 언제든 전환
 
-`HackyHappy-FULL-INSTALL-DUAL-REPORT-PERSONA-PRESERVE-AICONFIG-20261125-FINAL-VOICE-APPROVAL-RATE-LIMITS-ALEMBIC-ANCESTOR-FIX.sh`는 **설치를 시작하면 가장 먼저** 용도를 묻습니다.
+
 
 ```
 🎯 어떤 용도로 설치하시겠습니까?
